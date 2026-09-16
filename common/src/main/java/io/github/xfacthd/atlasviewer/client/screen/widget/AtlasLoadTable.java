@@ -116,12 +116,12 @@ public final class AtlasLoadTable extends AbstractWidget {
             int tw = font.width(count);
             graphics.text(font, count, tx + colWidth[1] - tw - 3, y, 0xFF303030, false);
 
-            String percentOfTotal = "%.1f %%".formatted(stat.percentOfTotal() * 100F);
+            String percentOfTotal = "%.2f %%".formatted(stat.percentOfTotal() * 100F);
             tx = colTextX[2];
             tw = font.width(percentOfTotal);
             graphics.text(font, percentOfTotal, tx + colWidth[2] - tw - 3, y, 0xFF303030, false);
 
-            String percentOfFilled = "%.1f %%".formatted(stat.percentOfFilled() * 100F);
+            String percentOfFilled = "%.2f %%".formatted(stat.percentOfFilled() * 100F);
             tx = colTextX[3];
             tw = font.width(percentOfFilled);
             graphics.text(font, percentOfFilled, tx + colWidth[3] - tw - 3, y, 0xFF303030, false);

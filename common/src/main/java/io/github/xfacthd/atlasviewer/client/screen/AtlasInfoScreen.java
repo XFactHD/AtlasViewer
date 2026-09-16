@@ -213,8 +213,12 @@ public final class AtlasInfoScreen extends AtlasViewerScreen implements IStacked
 
     public static AtlasInfo computeInfo(AtlasManager.AtlasEntry atlasEntry, Collection<TextureAtlasSprite> sprites) {
         Map<String, Integer> areaByNamespace = sprites.stream()
-                .map(TextureAtlasSprite::contents)
-                .map(c -> ObjectIntPair.of(c.name().getNamespace(), c.width() * c.height()))
+                .map(sprite -> {
+                    SpriteContents contents = sprite.contents();
+                    int padding = sprite.atlasviewer$getPadding() * 2;
+                    int area = (contents.width() + padding) * (contents.height() + padding);
+                    return ObjectIntPair.of(contents.name().getNamespace(), area);
+                })
                 .collect(Collectors.groupingBy(ObjectIntPair::first, Collectors.summingInt(ObjectIntPair::rightInt)));
 
         Object2IntMap<String> countByNamespace = new Object2IntLinkedOpenHashMap<>();
