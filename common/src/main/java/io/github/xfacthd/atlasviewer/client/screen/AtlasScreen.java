@@ -355,8 +355,13 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
 
         float nsx = Math.max(sx, atlasLeft);
         float nsy = Math.max(sy, atlasTop);
-        sw = Math.clamp(atlasLeft + maxAtlasWidth - nsx, 0, sw - (nsx - sx));
-        sh = Math.clamp(atlasTop + maxAtlasHeight - nsy, 0, sh - (nsy - sy));
+        float maxW = sw - (nsx - sx);
+        float maxH = sh - (nsy - sy);
+        if (maxW < 0 || maxH < 0) {
+            return;
+        }
+        sw = Math.clamp(atlasLeft + maxAtlasWidth - nsx, 0, maxW);
+        sh = Math.clamp(atlasTop + maxAtlasHeight - nsy, 0, maxH);
         sx = nsx;
         sy = nsy;
 
