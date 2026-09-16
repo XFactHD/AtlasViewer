@@ -17,15 +17,15 @@ loom {
     runs {
         client {
             client()
-            setConfigName('Fabric Client')
-            ideConfigGenerated(true)
-            runDir('run_client')
+            displayName = 'Fabric Client'
+            generateRunConfig = true
+            runDirectory = project.file('run_client')
         }
         server {
             server()
-            setConfigName('Fabric Server')
-            ideConfigGenerated(true)
-            runDir('run_server')
+            displayName = 'Fabric Server'
+            generateRunConfig = true
+            runDirectory = project.file('run_server')
         }
     }
 }

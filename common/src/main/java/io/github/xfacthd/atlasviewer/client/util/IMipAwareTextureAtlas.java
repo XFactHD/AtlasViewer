@@ -1,6 +1,6 @@
 package io.github.xfacthd.atlasviewer.client.util;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 public interface IMipAwareTextureAtlas {
     default GpuTextureView atlasview$getMippedTextureView(int mipLevel) {

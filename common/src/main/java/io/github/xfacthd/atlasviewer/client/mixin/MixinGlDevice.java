@@ -1,10 +1,10 @@
 package io.github.xfacthd.atlasviewer.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.opengl.GlConst;
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.backend.opengl.GlConst;
+import com.mojang.renderpearl.backend.opengl.GlTexture;
 import org.lwjgl.opengl.ARBClearTexture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,10 +12,10 @@ import io.github.xfacthd.atlasviewer.client.util.ClientUtils;
 
 import java.nio.ByteBuffer;
 
-@Mixin(targets = "com.mojang.blaze3d.opengl.GlDevice")
+@Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlDevice")
 public class MixinGlDevice {
     @ModifyReturnValue(
-            method = "createTexture(Ljava/lang/String;ILcom/mojang/blaze3d/GpuFormat;IIII)Lcom/mojang/blaze3d/textures/GpuTexture;",
+            method = "createTexture(Ljava/lang/String;ILcom/mojang/renderpearl/api/GpuFormat;IIII)Lcom/mojang/renderpearl/api/textures/GpuTexture;",
             at = @At("RETURN")
     )
     private static GpuTexture atlasviewer$clearImage(GpuTexture texture) {
