@@ -2,9 +2,9 @@ package io.github.xfacthd.atlasviewer.client.screen;
 
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -69,10 +69,10 @@ public final class MessageScreen extends AtlasViewerScreen implements IStackedSc
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         extractBlurredBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AtlasScreen.BACKGROUND_LOC, leftPos, topPos, WIDTH, imageHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, AtlasScreen.BACKGROUND_LOC, leftPos, topPos, WIDTH, imageHeight);
 
         graphics.text(font, title, leftPos + TITLE_X, topPos + TITLE_Y, 0xFF404040, false);
 
@@ -87,12 +87,12 @@ public final class MessageScreen extends AtlasViewerScreen implements IStackedSc
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        Style style = findTextLine(mouseX, mouseY);
+        Style style = findTextLine(graphics.mouseX(), graphics.mouseY());
         if (style != null) {
-            graphics.componentHoverEffect(font, style, mouseX, mouseY);
+            graphics.componentHoverEffect(font, style, graphics.mouseX(), graphics.mouseY());
         }
     }
 

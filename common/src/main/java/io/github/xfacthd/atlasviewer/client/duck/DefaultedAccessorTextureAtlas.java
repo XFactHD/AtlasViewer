@@ -14,6 +14,16 @@ public interface DefaultedAccessorTextureAtlas extends AccessorTextureAtlas {
     }
 
     @Override
+    default int atlasviewer$getWidth() {
+        throw new UnsupportedOperationException("Not injected");
+    }
+
+    @Override
+    default int atlasviewer$getHeight() {
+        throw new UnsupportedOperationException("Not injected");
+    }
+
+    @Override
     default int atlasviewer$getMipLevel() {
         throw new UnsupportedOperationException("Not injected");
     }

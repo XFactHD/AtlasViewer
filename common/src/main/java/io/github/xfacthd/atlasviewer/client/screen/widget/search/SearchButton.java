@@ -15,8 +15,8 @@ public final class SearchButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
 
         if (active) {
             int count = handler.getResultCount();

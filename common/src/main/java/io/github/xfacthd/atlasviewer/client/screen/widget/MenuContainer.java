@@ -57,7 +57,7 @@ public final class MenuContainer extends GridLayout {
             this.open = open;
             visitWidgets(widget -> {
                 if (widget != menuButton) {
-                    widget.visible = open;
+                    widget.setVisible(open);
                 }
             });
         }

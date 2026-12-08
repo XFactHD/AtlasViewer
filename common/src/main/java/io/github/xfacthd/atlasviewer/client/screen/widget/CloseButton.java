@@ -15,8 +15,8 @@ public final class CloseButton extends Button.Plain {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
 
         Font font = Minecraft.getInstance().font;
         graphics.centeredText(font, TITLE, getX() + width / 2, getY() + (height - 10) / 2, 0xFFFFFFFF);

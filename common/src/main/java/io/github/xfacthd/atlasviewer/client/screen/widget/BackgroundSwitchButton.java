@@ -3,9 +3,9 @@ package io.github.xfacthd.atlasviewer.client.screen.widget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -29,16 +29,16 @@ public final class BackgroundSwitchButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         for (int i = 0; i < Type.VALUES.length; i++) {
             Type type = Type.VALUES[i];
             Identifier bgTex = this.type == type ? BG_SELECTED : BG_UNSELECTED;
             Identifier tex = type.sprite;
             int x = getX() + getWidth() - 1 - (ICON_BG_SIZE + 1) * (Type.VALUES.length - i);
             int y = getY() + 4;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, bgTex, x - 1, y - 1, ICON_BG_SIZE, ICON_BG_SIZE);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, tex, x, y, ICON_SIZE, ICON_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, bgTex, x - 1, y - 1, ICON_BG_SIZE, ICON_BG_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, tex, x, y, ICON_SIZE, ICON_SIZE);
         }
     }
 

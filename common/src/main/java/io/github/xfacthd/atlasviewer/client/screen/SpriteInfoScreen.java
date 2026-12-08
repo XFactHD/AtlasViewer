@@ -9,13 +9,13 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
@@ -118,7 +118,7 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
     private static final Component TOOLTIP_MIPMAP_FULL = Component.translatable("tooltip.atlasviewer.sprite.mipmap_full");
     private static final Component FULL_TYPE_PLACEHOLDER = Component.translatable(
             "value.atlasviewer.source_tooltip.hold_to_show",
-            InputConstants.getKey(new KeyEvent(InputConstants.KEY_LSHIFT, -1, 0)).getDisplayName()
+            InputConstants.getKey(new KeyEvent(InputConstants.KEY_LSHIFT, -1, 0, false)).getDisplayName()
     ).withStyle(ChatFormatting.GOLD);
     private static final ClientTooltipPositioner PACK_LIST_POSITIONER = new FixedTooltipPositioner();
     private static final int WIDTH = 400;
@@ -306,10 +306,10 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         extractBlurredBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AtlasScreen.BACKGROUND_LOC, xLeft, yTop, WIDTH, imageHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, AtlasScreen.BACKGROUND_LOC, xLeft, yTop, WIDTH, imageHeight);
 
         graphics.text(font, title, xLeft + (PADDING * 2), yTop + (PADDING * 2), 0xFF404040, false);
 
@@ -351,7 +351,7 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
         float scale = (float) SPRITE_SIZE / Math.max(contents.width(), contents.height());
 
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 background.getSprite(),
                 xLeft + (PADDING * 2),
                 yTop + SPRITE_Y,
@@ -363,7 +363,7 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         ClientUtils.blitSpecial(
                 graphics,
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TextureSetup.singleTexture(atlasTexView, sampler),
                 xLeft + (PADDING * 2),
                 yTop + SPRITE_Y,
@@ -377,9 +377,9 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
         );
 
         if (btnExport.isHovered()) {
-            setTooltipForNextFrame(graphics, MSG_EXPORT_DETAILS, mouseX, mouseY);
+            setTooltipForNextFrame(graphics, MSG_EXPORT_DETAILS, graphics.mouseX(), graphics.mouseY());
         } else if (btnExportMipped.active && btnExportMipped.isHovered()) {
-            setTooltipForNextFrame(graphics, Component.translatable("msg.atlasviewer.export_mipped_atlas.detail", currentMipLevel), mouseX, mouseY);
+            setTooltipForNextFrame(graphics, Component.translatable("msg.atlasviewer.export_mipped_atlas.detail", currentMipLevel), graphics.mouseX(), graphics.mouseY());
         }
     }
 
@@ -390,9 +390,11 @@ public final class SpriteInfoScreen extends AtlasViewerScreen implements IStacke
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int lx = xLeft + LABEL_X;
         if (padding > 0 && mouseX >= lx && mouseX < lx + font.width(LABEL_PADDING) && mouseY >= lyPadding && mouseY < lyPadding + font.lineHeight) {
             setTooltipForNextFrame(graphics, TOOLTIP_PADDING, mouseX, mouseY);

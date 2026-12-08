@@ -1,7 +1,6 @@
 package io.github.xfacthd.atlasviewer.client.mixin;
 
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +14,7 @@ import io.github.xfacthd.atlasviewer.client.util.IMipAwareTextureAtlas;
 import java.util.Objects;
 
 @Mixin(TextureAtlas.class)
-public class MixinTextureAtlas extends AbstractTexture implements IMipAwareTextureAtlas {
+public class MixinTextureAtlas implements IMipAwareTextureAtlas {
     @Shadow
     private GpuTextureView[] mipViews;
 

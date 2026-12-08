@@ -1,6 +1,7 @@
 package io.github.xfacthd.atlasviewer.client.sourcehandling;
 
 import com.google.common.base.Preconditions;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,6 @@ import io.github.xfacthd.atlasviewer.client.AVClient;
 import io.github.xfacthd.atlasviewer.client.api.ISpriteSourcePackAwareLoader;
 import io.github.xfacthd.atlasviewer.client.api.SourceAwareness;
 import io.github.xfacthd.atlasviewer.client.api.SourceTooltipAppender;
-import io.github.xfacthd.atlasviewer.client.mixin.AccessorSpriteSources;
 import io.github.xfacthd.atlasviewer.platform.Services;
 
 import java.util.ArrayList;
@@ -110,7 +110,7 @@ public final class SpriteSourceManager {
         List<SourceTooltipLine> lines = new ArrayList<>();
         source = WrappedSpriteSource.resolve(source);
 
-        Identifier regLoc = AccessorSpriteSources.atlasviewer$getTypes().atlasviewer$getKey(source.codec());
+        Identifier regLoc = BuiltInClientRegistries.SPRITE_SOURCE_TYPE.getKey(source.codec());
         Component regName = regLoc != null ? Component.literal(regLoc.toString()) : VALUE_UNREGISTERED;
         lines.add(new SourceTooltipLine(LABEL_REG_NAME, regName));
 

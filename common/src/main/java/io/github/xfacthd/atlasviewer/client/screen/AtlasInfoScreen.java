@@ -9,8 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -150,10 +150,10 @@ public final class AtlasInfoScreen extends AtlasViewerScreen implements IStacked
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         extractBlurredBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AtlasScreen.BACKGROUND_LOC, xLeft, yTop, WIDTH, imageHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, AtlasScreen.BACKGROUND_LOC, xLeft, yTop, WIDTH, imageHeight);
 
         graphics.text(font, title, xLeft + TEXT_X, yTop + (PADDING * 2), 0xFF404040, false);
 
@@ -180,13 +180,13 @@ public final class AtlasInfoScreen extends AtlasViewerScreen implements IStacked
         graphics.text(font, tableHeader, xLeft + TEXT_X, tableTitleY, 0xFF404040, false);
 
         int len = font.width(LABEL_MAX_SIZE);
-        if (mouseX >= xLeft + TEXT_X && mouseX < xLeft + TEXT_X + len && mouseY >= maxSizeY && mouseY <= maxSizeY + font.lineHeight) {
-            setTooltipForNextFrame(graphics, MSG_HW_DEPEND, mouseX, mouseY);
+        if (graphics.mouseX() >= xLeft + TEXT_X && graphics.mouseX() < xLeft + TEXT_X + len && graphics.mouseY() >= maxSizeY && graphics.mouseY() <= maxSizeY + font.lineHeight) {
+            setTooltipForNextFrame(graphics, MSG_HW_DEPEND, graphics.mouseX(), graphics.mouseY());
         }
         if (atlasInfo.mipped) {
             len = font.width(LABEL_SPRITES_BY_MAX_MIP);
-            if (mouseX >= xLeft + TEXT_X && mouseX < xLeft + TEXT_X + len && mouseY >= countByMipY && mouseY <= countByMipY + font.lineHeight) {
-                setTooltipForNextFrame(graphics, MSG_SPRITES_BY_MAX_MIP, mouseX, mouseY);
+            if (graphics.mouseX() >= xLeft + TEXT_X && graphics.mouseX() < xLeft + TEXT_X + len && graphics.mouseY() >= countByMipY && graphics.mouseY() <= countByMipY + font.lineHeight) {
+                setTooltipForNextFrame(graphics, MSG_SPRITES_BY_MAX_MIP, graphics.mouseX(), graphics.mouseY());
             }
         }
     }
@@ -237,8 +237,8 @@ public final class AtlasInfoScreen extends AtlasViewerScreen implements IStacked
         });
 
         TextureAtlas atlas = atlasEntry.atlas();
-        int width = atlas.getWidth();
-        int height = atlas.getHeight();
+        int width = atlas.atlasviewer$getWidth();
+        int height = atlas.atlasviewer$getHeight();
         int area = width * height;
         int areaFilled = areaByNamespace.values().stream().mapToInt(Integer::intValue).sum();
         float filled = (float) areaFilled / (float) area;

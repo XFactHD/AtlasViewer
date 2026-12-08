@@ -4,13 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import io.github.xfacthd.atlasviewer.client.screen.AtlasInfoScreen;
 
 import java.util.Comparator;
@@ -78,7 +77,7 @@ public final class AtlasLoadTable extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.outline(getX(), getY(), width, height, 0xFF000000);
 
         int x = getX() + 1;
@@ -103,7 +102,7 @@ public final class AtlasLoadTable extends AbstractWidget {
 
         x = getX() + 3;
         y += entryHeight;
-        int maxIdx = Mth.clamp(nsCount - scrollOffset, 0, 4);
+        int maxIdx = Math.clamp(nsCount - scrollOffset, 0, 4);
         for (int i = 0; i < maxIdx; i++) {
             int idx = i + scrollOffset;
 
@@ -145,7 +144,7 @@ public final class AtlasLoadTable extends AbstractWidget {
         graphics.pose().pushMatrix();
         graphics.pose().translate(colArrowX[sorting.ordinal()] - xOff, getY() + 4 - yOff);
         graphics.pose().scale(ARROW_SCALE, ARROW_SCALE);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 32, 32);
+        graphics.blitSprite(GuiPipeline.TEXTURED, tex, 0, 0, 32, 32);
         graphics.pose().popMatrix();
     }
 

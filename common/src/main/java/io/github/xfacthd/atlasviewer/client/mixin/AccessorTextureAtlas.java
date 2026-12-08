@@ -13,6 +13,12 @@ public interface AccessorTextureAtlas {
     @Accessor("texturesByName")
     Map<Identifier, TextureAtlasSprite> atlasviewer$getTexturesByName();
 
+    @Accessor("width")
+    int atlasviewer$getWidth();
+
+    @Accessor("height")
+    int atlasviewer$getHeight();
+
     @Accessor("maxMipLevel")
     int atlasviewer$getMipLevel();
 }

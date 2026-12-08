@@ -27,8 +27,5 @@
     ],
     "net/minecraft/server/packs/resources/Resource": [
         "io/github/xfacthd/atlasviewer/client/api/ISpriteSourcePackAwareResource"
-    ],
-    "net/minecraft/util/ExtraCodecs$LateBoundIdMapper": [
-        "io/github/xfacthd/atlasviewer/client/util/ReadableLateBoundIdMapper<I, V>"
     ]
 }

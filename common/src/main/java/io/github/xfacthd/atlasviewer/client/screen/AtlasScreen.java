@@ -14,10 +14,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -244,10 +244,10 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         extractBlurredBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_LOC, PADDING, PADDING, width - (PADDING * 2), height - (PADDING * 2));
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_LOC, PADDING, PADDING, width - (PADDING * 2), height - (PADDING * 2));
 
         graphics.text(font, title, PADDING * 3, PADDING * 3, 0xFF404040, false);
 
@@ -256,7 +256,7 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
         int bgWidth = (int) Math.min(maxAtlasWidth, atlasSize.width * scale);
         int bgHeight = (int) Math.min(maxAtlasHeight, atlasSize.height * scale);
         Identifier bgSprite = bgSwitchButton.getSelectedType().getSprite();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, bgSprite, atlasLeft, atlasTop, bgWidth, bgHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, bgSprite, atlasLeft, atlasTop, bgWidth, bgHeight);
 
         graphics.enableScissor(atlasLeft, atlasTop, atlasLeft + maxAtlasWidth, atlasTop + maxAtlasHeight);
         Objects.requireNonNull(currentAtlas);
@@ -282,12 +282,12 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
         } else {
             atlasQuads = List.of(new MultiBlitRenderState.Quad(atlasLeft + offsetX, atlasTop + offsetY, atlasSize.width * scale, atlasSize.height * scale));
         }
-        ClientUtils.blitMultiQuad(graphics, RenderPipelines.GUI_TEXTURED, textureSetup, atlasLeft, atlasTop, atlasLeft + maxAtlasWidth, atlasTop + maxAtlasHeight, atlasQuads, 0xFFFFFFFF);
+        ClientUtils.blitMultiQuad(graphics, GuiPipeline.TEXTURED, textureSetup, atlasLeft, atlasTop, atlasLeft + maxAtlasWidth, atlasTop + maxAtlasHeight, atlasQuads, 0xFFFFFFFF);
         graphics.disableScissor();
 
         graphics.enableScissor(atlasLeft - 1, atlasTop - 1, atlasLeft + maxAtlasWidth + 1, atlasTop + maxAtlasHeight + 1);
 
-        boolean cursorOnAtlas = isMouseOverAtlas(mouseX, mouseY);
+        boolean cursorOnAtlas = isMouseOverAtlas(graphics.mouseX(), graphics.mouseY());
         boolean highlightAnimated = btnHighlightAnim.isChecked();
         boolean highlightBrokenMip = btnHighlightBrokenMip.isChecked();
         boolean hasSearchResults = !searchResultLocations.isEmpty();
@@ -312,8 +312,8 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
         }
 
         if (cursorOnAtlas) {
-            int mx = (int) ((mouseX - atlasLeft - offsetX) * (1F / atlasScale) / scrollScale);
-            int my = (int) ((mouseY - atlasTop - offsetY) * (1F / atlasScale) / scrollScale);
+            int mx = (int) ((graphics.mouseX() - atlasLeft - offsetX) * (1F / atlasScale) / scrollScale);
+            int my = (int) ((graphics.mouseY() - atlasTop - offsetY) * (1F / atlasScale) / scrollScale);
             TextureAtlasSprite sprite = Objects.requireNonNull(spriteTree).find(mx, my);
             hoveredSprite = sprite;
             if (sprite != null) {
@@ -329,11 +329,11 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
         menu.render(graphics);
 
         if (btnHighlightBrokenMip.active && btnHighlightBrokenMip.isHovered()) {
-            setTooltipForNextFrame(graphics, MSG_HIGHLIGHT_BROKEN_MIP_DETAILS, mouseX, mouseY);
+            setTooltipForNextFrame(graphics, MSG_HIGHLIGHT_BROKEN_MIP_DETAILS, graphics.mouseX(), graphics.mouseY());
         } else if (btnExport.isHovered()) {
-            setTooltipForNextFrame(graphics, MSG_EXPORT_DETAILS, mouseX, mouseY);
+            setTooltipForNextFrame(graphics, MSG_EXPORT_DETAILS, graphics.mouseX(), graphics.mouseY());
         } else if (btnExportMipped.active && btnExportMipped.isHovered()) {
-            setTooltipForNextFrame(graphics, Component.translatable(MSG_EXPORT_MIPPED_DETAILS, currentMipLevel), mouseX, mouseY);
+            setTooltipForNextFrame(graphics, Component.translatable(MSG_EXPORT_MIPPED_DETAILS, currentMipLevel), graphics.mouseX(), graphics.mouseY());
         }
     }
 
@@ -553,12 +553,11 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
 
     private void exportAtlas(int mipLevel) {
         AtlasManager.AtlasEntry atlasEntry = Objects.requireNonNull(currentAtlas);
-        ClientUtils.downloadTexture(atlasEntry.atlas().getTexture(), mipLevel, image -> {
+        ClientUtils.downloadTexture(atlasEntry.atlas().getTexture().texture(), mipLevel, image -> {
             try {
                 Path imgPath = exportNativeImage(image, atlasEntry.config().textureId(), "atlas", mipLevel, true, MSG_EXPORT_SUCCESS);
                 if (mipLevel == 0) {
-                    Map<Identifier, TextureAtlasSprite> sprites = atlasEntry.atlas().atlasviewer$getTexturesByName();
-                    TextureAtlas.dumpSpriteNames(imgPath.getParent(), imgPath.getFileName().toString(), sprites);
+                    atlasEntry.atlas().dumpSpriteNames(atlasEntry.atlas().location(), imgPath.getParent());
                 }
             } catch (IOException e) {
                 AtlasViewer.LOGGER.error("Encountered an error while exporting selected texture atlas", e);
@@ -581,7 +580,7 @@ public final class AtlasScreen extends AtlasViewerScreen implements SearchHandle
     private float clampOffset(float atlasDim, float viewDim, float offset) {
         float minOffset = (atlasDim * (float) (atlasScale * scrollScale)) - viewDim;
         minOffset = Math.max(minOffset, 0);
-        return Mth.clamp(offset, -minOffset, 0);
+        return Math.clamp(offset, -minOffset, 0);
     }
 
     private void toggleMenu(Button btn) {

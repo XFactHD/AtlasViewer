@@ -1,6 +1,5 @@
 package io.github.xfacthd.atlasviewer.client.screen.stacking;
 
-import io.github.xfacthd.atlasviewer.client.screen.stacking.IStackedScreen;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -52,9 +51,9 @@ public final class ScreenStacker {
 
     public static void onScreenInit(Screen screen) {
         if (screen instanceof IStackedScreen) {
-            ScreenEvents.beforeExtract(screen).register((_, graphics, _, _, tickDelta) -> {
+            ScreenEvents.beforeExtract(screen).register((_, graphics) -> {
                 for (Iterator<Screen> it = LAYERS.descendingIterator(); it.hasNext(); ) {
-                    it.next().extractRenderStateWithTooltipAndSubtitles(graphics, Integer.MAX_VALUE, Integer.MAX_VALUE, tickDelta);
+                    graphics.extractWithoutMouse(() -> it.next().extractRenderStateWithTooltipAndSubtitles(graphics));
                     graphics.nextStratum();
                 }
             });

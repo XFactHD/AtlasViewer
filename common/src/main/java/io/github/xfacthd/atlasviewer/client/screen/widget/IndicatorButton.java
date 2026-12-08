@@ -2,9 +2,9 @@ package io.github.xfacthd.atlasviewer.client.screen.widget;
 
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -25,12 +25,12 @@ public final class IndicatorButton extends Button.Plain {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         int x = getX() + width - INDICATOR_SIZE - 3;
         int y = getY() + 3;
         Identifier tex = checked ? INDICATOR_CHECKED_TEXTURE : INDICATOR_TEXTURE;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, tex, x, y, INDICATOR_SIZE, INDICATOR_SIZE);
+        graphics.blitSprite(GuiPipeline.TEXTURED, tex, x, y, INDICATOR_SIZE, INDICATOR_SIZE);
     }
 
     @Override

@@ -22,8 +22,8 @@ public final class DiscreteSliderButton extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         if (!active) {
             int x = getX() + (int) (value * (double) (width - 8));
             graphics.fill(x + 1, getY() + 1, x + 7, getY() + 19, 0xAA404040);

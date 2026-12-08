@@ -3,8 +3,8 @@ package io.github.xfacthd.atlasviewer.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import com.mojang.renderpearl.backend.opengl.GlConst;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
 import org.lwjgl.opengl.ARBClearTexture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +27,7 @@ public class MixinGlDevice {
             return texture;
         }
 
-        int texId = ((GlTexture) texture).glId();
+        int texId = ((FrameBufferAttachment) texture).glId();
         int extFormat = GlConst.toGlExternalId(format);
         int type = GlConst.toGlType(format);
         for (int level = 0; level < texture.getMipLevels(); level++) {

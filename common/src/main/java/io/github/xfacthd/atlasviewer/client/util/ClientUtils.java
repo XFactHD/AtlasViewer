@@ -6,14 +6,13 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import io.github.xfacthd.atlasviewer.client.screen.state.MultiBlitRenderState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
@@ -55,17 +54,17 @@ public final class ClientUtils {
     }
 
     public static void drawColoredBox(GuiGraphicsExtractor graphics, float x, float y, float w, float h, int color) {
-        fill(graphics, RenderPipelines.GUI, x,          y,          x + 1F, y + h,  color);
-        fill(graphics, RenderPipelines.GUI, x + w - 1F, y,          x + w,  y + h,  color);
-        fill(graphics, RenderPipelines.GUI, x,          y,          x + w,  y + 1F, color);
-        fill(graphics, RenderPipelines.GUI, x,          y + h - 1F, x + w,  y + h,  color);
+        fill(graphics, GuiPipeline.DEFAULT, x,          y,          x + 1F, y + h,  color);
+        fill(graphics, GuiPipeline.DEFAULT, x + w - 1F, y,          x + w,  y + h,  color);
+        fill(graphics, GuiPipeline.DEFAULT, x,          y,          x + w,  y + 1F, color);
+        fill(graphics, GuiPipeline.DEFAULT, x,          y + h - 1F, x + w,  y + h,  color);
     }
 
-    public static void fill(GuiGraphicsExtractor graphics, RenderPipeline pipeline, float minX, float minY, float maxX, float maxY, int color) {
+    public static void fill(GuiGraphicsExtractor graphics, GuiPipeline pipeline, float minX, float minY, float maxX, float maxY, int color) {
         fill(graphics, pipeline, minX, minY, maxX, maxY, color, color);
     }
 
-    public static void fill(GuiGraphicsExtractor graphics, RenderPipeline pipeline, float minX, float minY, float maxX, float maxY, int colorOne, int colorTwo) {
+    public static void fill(GuiGraphicsExtractor graphics, GuiPipeline pipeline, float minX, float minY, float maxX, float maxY, int colorOne, int colorTwo) {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissorRect = Services.PLATFORM.peekScissorState(graphics);
         ScreenRectangle bounds = getBounds(minX, minY, maxX, maxY, pose, scissorRect);
@@ -76,7 +75,7 @@ public final class ClientUtils {
 
     public static void blitSpecial(
             GuiGraphicsExtractor graphics,
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             float minX,
             float minY,
@@ -98,7 +97,7 @@ public final class ClientUtils {
 
     public static void blitMultiQuad(
             GuiGraphicsExtractor graphics,
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             float minX,
             float minY,
@@ -133,7 +132,8 @@ public final class ClientUtils {
         int pixSize = srcTexture.getFormat().blockSize();
         int bufSize = width * height * pixSize;
         GpuBuffer buffer = device.createBuffer(() -> "Texture output buffer", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, bufSize);
-        cmdEncoder.copyTextureToBuffer(srcTexture, buffer, 0, () -> {
+        cmdEncoder.copyTextureToBuffer(srcTexture, buffer, 0, mipLevel);
+        RenderSystem.queueFencedTask(() -> {
             try (GpuBufferSlice.MappedView bufView = buffer.map(true, false); NativeImage destImage = new NativeImage(width, height, false)) {
                 ByteBuffer data = bufView.data();
                 for (int y = 0; y < height; y++) {
@@ -145,7 +145,7 @@ public final class ClientUtils {
                 imageConsumer.accept(destImage);
             }
             buffer.close();
-        }, mipLevel);
+        });
     }
 
     public static int getMaxMipLevel(SpriteContents contents) {

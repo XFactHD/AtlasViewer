@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -68,8 +68,8 @@ public final class SelectionWidget<T extends SelectionWidget.SelectionEntry<T>> 
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHoveredOrFocused()), getX(), getY(), getWidth(), BASE_HEIGHT, ARGB.white(alpha));
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHighlighted()), getX(), getY(), getWidth(), BASE_HEIGHT, ARGB.white(alpha));
 
         int textColor = ARGB.color(alpha, active ? 0xFFFFFF : 0xA0A0A0);
 
@@ -95,9 +95,9 @@ public final class SelectionWidget<T extends SelectionWidget.SelectionEntry<T>> 
                 graphics.verticalLine(getRight() - SCROLLER_BOX_WIDTH, frameY, frameY + boxHeight, 0xFFFFFFFF);
             }
 
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW_UP, getRight() - 17 - ARROW_UP_OFF_X, getY() + 6 - ARROW_UP_OFF_Y, 32, 32);
+            graphics.blitSprite(GuiPipeline.TEXTURED, ARROW_UP, getRight() - 17 - ARROW_UP_OFF_X, getY() + 6 - ARROW_UP_OFF_Y, 32, 32);
 
-            T hoverEntry = getEntryAtPosition(mouseX, mouseY);
+            T hoverEntry = getEntryAtPosition(graphics.mouseX(), graphics.mouseY());
             int entryWidth = width - (BORDER * 2) - (scrollable ? (SCROLLER_WIDTH + BORDER) : 0);
 
             for (int i = 0; i < MAX_VISIBLE_ENTRIES; i++) {
@@ -122,7 +122,7 @@ public final class SelectionWidget<T extends SelectionWidget.SelectionEntry<T>> 
                 graphics.fill(scrollMinX + BORDER, scrollMinY + BORDER, scrollMaxX - BORDER, scrollMaxY - BORDER, 0xFFAAAAAA);
             }
         } else {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW_DOWN, getRight() - 17 - ARROW_DOWN_OFF_X, getY() + 6 - ARROW_DOWN_OFF_Y, ARROW_SIZE, ARROW_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, ARROW_DOWN, getRight() - 17 - ARROW_DOWN_OFF_X, getY() + 6 - ARROW_DOWN_OFF_Y, ARROW_SIZE, ARROW_SIZE);
         }
     }
 
